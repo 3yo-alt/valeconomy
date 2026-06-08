@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>经济瘤打法</title>
+<style>
+/* 瓦罗兰特客户端核心变量 */
+:root {
+    --val-bg: #0f1923;
+    --val-red: #ff4655;
+    --val-red-hover: #e53e4b;
+    --val-dark: #1f2326;
+    --val-gray: #ece8e1;
+    --val-border: #383e4a;
+    --val-cyan: #00e5ff;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+    background: var(--val-bg);
+    color: var(--val-gray);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+#main {
+    flex: 1;
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+}
+
+/* 锐利切角面板 */
+.panel {
+    flex: 1;
+    padding: 25px 20px;
+    background: rgba(31, 35, 38, 0.95);
+    border: 1px solid var(--val-border);
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    position: relative;
+}
+
+.panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 15px solid var(--val-red);
+    border-left: 15px solid transparent;
+}
+
+h3 {
+    color: var(--val-gray);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+    margin-top: 0;
+    font-size: 16px;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+}
+
+h3::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid var(--val-red);
+    margin-right: 10px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #8b978f;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+/* 彻底修复下拉菜单透明Bug，采用纯实心深灰 */
+input, select {
+    width: 100%;
+    padding: 12px;
+    background: #1f2326; 
+    color: #ece8e1;
+    border: 1px solid var(--val-border);
+    box-sizing: border-box;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+select option {
+    background: #0f1923;
+    color: #ece8e1;
+    padding: 10px;
+}
+
+input:focus, select:focus {
+    border-color: var(--val-red);
+    outline: none;
+}
+
+.btn-group {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    background: #1f2326;
+    color: #aaa;
+    border: 1px solid var(--val-border);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.btn:hover { background: #2a2f33; color: white; }
+.btn-active { background: var(--val-red) !important; color: white; border-color: var(--val-red); }
+.btn-save-active { background: #00cc66 !important; color: white; border-color: #00cc66; }
+.btn-orange-active { background: #ff9900 !important; color: white; border-color: #ff9900; }
+.btn-purple-active { background: #bb86fc !important; color: white; border-color: #bb86fc; }
+
+.counter-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1f2326;
+    border: 1px solid var(--val-border);
+    padding: 8px 15px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.k-btn {
+    background: transparent;
+    border: 1px solid #555;
+    color: white;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.1s;
+}
+.k-btn:hover { background: var(--val-red); border-color: var(--val-red); }
+
+.btn-next {
+    width: 100%;
+    padding: 16px;
+    background: var(--val-red);
+    color: white;
+    border: none;
+    font-weight: 900;
+    cursor: pointer;
+    font-size: 16px;
+    letter-spacing: 2px;
+    margin-top: 15px;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+}
+.btn-next:hover { background: var(--val-red-hover); }
+
+#result {
+    margin: 0 20px 20px 20px;
+    padding: 20px;
+    background: rgba(31, 35, 38, 0.95);
+    font-size: 15px;
+    line-height: 1.7;
+    border-left: 6px solid var(--val-red);
+    box-sizing: border-box;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+}
+
+.green { color: #4dff88; font-weight: bold; }
+.red { color: var(--val-red); font-weight: bold; }
+.yellow { color: #ffd24d; font-weight: bold; }
+.purple { color: #bb86fc; font-weight: bold; }
+.cyan { color: var(--val-cyan); font-weight: bold; }
+.gray { color: #8b978f !important; }
+
+.timeline {
+    background: #0f1923;
+    padding: 15px;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    border: 1px solid var(--val-border);
+}
+.tl-row {
+    margin-bottom: 8px;
+    border-bottom: 1px dashed rgba(255,255,255,0.1);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+}
+.history-row { opacity: 0.4; }
+.active-row {
+    background: rgba(255, 70, 85, 0.1);
+    border-left: 3px solid var(--val-red);
+    padding-left: 8px;
+}
+</style>
+</head>
+<body>
+
+<div id="main">
+
+    <div class="panel">
+        <h3>战局快照</h3>
+        
+        <div class="input-group">
+            <label>当前可用资金 ($)</label>
+            <input id="money" type="number" value="1800" oninput="calc()">
+        </div>
+
+        <div class="input-group">
+            <label>上局生存状况</label>
+            <div class="btn-group">
+                <button id="gun-no" class="btn btn-active" onclick="setGunStatus(false)">💀 被击杀 (掉枪)</button>
+                <button id="gun-yes" class="btn" onclick="setGunStatus(true)">🏃‍♂️ 完美保枪 (继承)</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>吸血鬼协议（白嫖队友）</label>
+            <div class="btn-group">
+                <button id="leech-no" class="btn btn-active" onclick="setLeechStatus(false)">❌ 靠自己买</button>
+                <button id="leech-yes" class="btn" onclick="setLeechStatus(true)">🙏 队友帮我买主武器</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>大招武装就绪</label>
+            <div class="btn-group">
+                <button id="ult-no" class="btn btn-active" onclick="setUltStatus(false)">❌ 未就绪</button>
+                <button id="ult-yes" class="btn" onclick="setUltStatus(true)">⚡ 飞刀/激光等大招已好</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>团队连败进度</label>
+            <select id="current-streak" onchange="calc()">
+                <option value="0">0 连败 (刚赢，输拿 $1900)</option>
+                <option value="1">1 连败 (输拿 $2400)</option>
+                <option value="2">2+ 连败 (大保底 $2900)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3 id="timeline-title">半场战术走势推演</h3>
+        <div id="timeline" class="timeline"></div>
+    </div>
+
+    <div class="panel">
+        <h3>配置与清算</h3>
+
+        <div class="input-group">
+            <label>目标起枪配置</label>
+            <select id="loadout" onchange="calc()" style="border-left: 3px solid var(--val-cyan);">
+                <option value="4701" class="cyan">🥶 冰留经济学 (纯大狙! 不买甲 $4700)</option>
+                <option value="4100">狂徒 + 轻甲流 + 技能 (理财推荐 $4100)</option>
+                <option value="4700">狂徒 + 重甲 + 满配 ($4700)</option>
+                <option value="6200">冥狙 + 重甲 + 技能 ($6200)</option>
+                <option value="2500">轻甲 + 鸟枪/正义 (半起 $2500)</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>本回合内击杀数 (所有枪械/小刀统统+$200)</label>
+            <div class="counter-box">
+                <button class="k-btn" onclick="changeKills(-1)">-</button>
+                <span style="font-size:15px; font-weight:bold; color:white;">已击杀: <span id="k-count" class="red">0</span> 人</span>
+                <button class="k-btn" onclick="changeKills(1)">+</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>残局下包事件</label>
+            <div class="btn-group">
+                <button id="plant-no" class="btn btn-active" onclick="setPlantStatus(false)">❌ 无特殊事件</button>
+                <button id="plant-yes" class="btn" onclick="setPlantStatus(true)">💣 临死前下包/拆包 (+$300)</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>未来宏观走势预测</label>
+            <select id="mode" onchange="calc()">
+                <option value="normal">均势局 (输赢拉锯战)</option>
+                <option value="lose">队友坐牢（一路黑连败）</option>
+                <option value="win">被带飞（一路爽连胜）</option>
+            </select>
+        </div>
+
+        <div class="input-group" style="display:flex; gap:10px; align-items:center;">
+            <label style="margin:0;">全场进度:</label>
+            <input id="round" type="number" value="3" min="1" max="24" oninput="resetKillsAll(); calc();" style="width:80px; padding:6px; text-align:center;">
+            <span id="half-text" style="font-size:12px; color:var(--val-cyan); font-weight:bold;">[上半场]</span>
+        </div>
+
+        <button class="btn-next" onclick="nextRound()">进入下一局 >></button>
+    </div>
+
+</div>
+
+<div id="result">战术分析器初始化中...</div>
+
+<script>
+let currentKills = 0;
+let hasCarriedGun = false;
+let hasBonus300 = false;
+let isUltReady = false;
+let isLeeching = false;
+
+function setGunStatus(status) {
+    hasCarriedGun = status;
+    document.getElementById('gun-no').classList.toggle('btn-active', !status);
+    document.getElementById('gun-yes').classList.toggle('btn-save-active', status);
+    calc();
+}
+
+function setPlantStatus(status) {
+    hasBonus300 = status;
+    document.getElementById('plant-no').classList.toggle('btn-active', !status);
+    document.getElementById('plant-yes').classList.toggle('btn-orange-active', status);
+    calc();
+}
+
+function setUltStatus(status) {
+    isUltReady = status;
+    document.getElementById('ult-no').classList.toggle('btn-active', !status);
+    document.getElementById('ult-yes').classList.toggle('btn-purple-active', status);
+    calc();
+}
+
+function setLeechStatus(status) {
+    isLeeching = status;
+    document.getElementById('leech-no').classList.toggle('btn-active', !status);
+    document.getElementById('leech-yes').classList.toggle('btn-purple-active', status);
+    calc();
+}
+
+function changeKills(val) {
+    currentKills = Math.max(0, currentKills + val);
+    document.getElementById('k-count').innerText = currentKills;
+    calc();
+}
+
+function resetKillsAll() {
+    currentKills = 0;
+    document.getElementById('k-count').innerText = currentKills;
+}
+
+function resetAllSwitches() {
+    resetKillsAll();
+    setGunStatus(false);
+    setPlantStatus(false);
+    setUltStatus(false);
+    setLeechStatus(false);
+}
+
+function getTargetInfo() {
+    let val = +document.getElementById("loadout").value;
+    let isBingliu = (val === 4701);
+    
+    let target = isBingliu ? 4700 : val;
+    let weaponPrice = 2900;
+    if (isBingliu) weaponPrice = 4700; 
+    else if (target === 6200) weaponPrice = 4700;
+    else if (target === 2500) weaponPrice = 800;
+
+    return { target, weaponPrice, isBingliu };
+}
+
+function getExpectedIncomeAndStatus(mode, currentStreak, futureStep) {
+    let isWin = false;
+    let nextStreak = currentStreak;
+
+    if (mode === "win") {
+        isWin = true;
+        nextStreak = 0;
+    } else if (mode === "lose") {
+        isWin = false;
+        nextStreak = Math.min(currentStreak + 1, 2);
+    } else {
+        let patternIndex = futureStep % 4;
+        if (patternIndex === 0 || patternIndex === 1) {
+            isWin = false;
+            nextStreak = Math.min(currentStreak + 1, 2);
+        } else {
+            isWin = true;
+            nextStreak = 0;
+        }
+    }
+    return { income: isWin ? 3000 : (1900 + currentStreak * 500), isWin, nextStreak };
+}
+
+// 模拟核心
+function runSimulation(startMoney, startRound, mode, strategyType, currentHasGun, initialStreak, currentHasBonus, currentUltReady, currentLeech) {
+    let { target, weaponPrice, isBingliu } = getTargetInfo();
+    let runningMoney = startMoney;
+    let runningStreak = initialStreak;
+    let futureStep = 0;
+    let roundsData = [];
+    let fullBuyCount = 0;
+
+    // 半场判定逻辑
+    let halfStart = startRound <= 12 ? 1 : 13;
+    let halfEnd = startRound <= 12 ? 12 : 24;
+
+    let killBounty = currentKills * 200;
+
+    for (let r = halfStart; r <= halfEnd; r++) {
+        if (r < startRound) {
+            roundsData.push({ round: r, type: 'history' });
+        } else {
+            let startM = runningMoney;
+            let simResult = getExpectedIncomeAndStatus(mode, runningStreak, futureStep);
+            let nextIncome = simResult.income;
+            
+            let spend = 0;
+            let stratText = "";
+            let colorClass = "";
+
+            if (r === startRound) {
+                if (currentLeech) {
+                    spend = target - weaponPrice; 
+                    if (isBingliu) {
+                        stratText = `🥶 <b>[吸血大狙]</b> 逼队友发冥狙！花 $0 架点`;
+                        colorClass = "cyan";
+                    } else {
+                        stratText = `🙏 <b>[成功吸血]</b> 绑架队友发枪！花 $${spend} 补零碎`;
+                        colorClass = "purple";
+                    }
+                    fullBuyCount++;
+                }
+                else if (currentUltReady && !currentHasGun && (strategyType === 1 || strategyType === 2 || startM < target)) {
+                    spend = target - weaponPrice; 
+                    stratText = `⚡ <b>[白嫖大招]</b> 技能全开！花 $${spend} 补甲`;
+                    colorClass = "purple";
+                    fullBuyCount++;
+                }
+                else if (currentHasGun) {
+                    let costToFill = target - weaponPrice; 
+                    if (startM >= costToFill) {
+                        spend = costToFill;
+                        if (isBingliu) {
+                            stratText = `🥶 <b>[信仰永存]</b> 继承大狙！花 $0 直接就位`;
+                            colorClass = "cyan";
+                        } else {
+                            stratText = `🟢 <b>保枪套利</b> (继承大枪！花 $${spend} 补状态)`;
+                            colorClass = "green";
+                        }
+                        fullBuyCount++;
+                    } else {
+                        let maxSpend = startM + nextIncome - target;
+                        spend = maxSpend >= 0 ? Math.floor(maxSpend) : 0;
+                        stratText = `🟡 <b>带枪配枪</b> (没钱补满甲，花 $${spend})`;
+                        colorClass = "yellow";
+                    }
+                } 
+                else {
+                    let isForcedEco = (strategyType === 1) || (strategyType === 2);
+                    if (isForcedEco) {
+                        spend = 0;
+                        if(isBingliu) {
+                            stratText = `⚠️ <b>[憋大狙局] 战术 ECO</b> (一分不花, 攒钱买狙)`;
+                            colorClass = "cyan";
+                        } else {
+                            stratText = `⚠️ <b>[老六蓄力] 战术 ECO</b> (一毛不拔, 花 $0)`;
+                            colorClass = "purple";
+                        }
+                    } else {
+                        if (startM >= target) {
+                            spend = target;
+                            if(isBingliu) {
+                                stratText = `🥶 冰留大狙启动 (纯花 $4700，护甲不要了)`;
+                                colorClass = "cyan";
+                            } else {
+                                stratText = `🟢 阔绰全买 (消费 $${target} 满装)`;
+                                colorClass = "green";
+                            }
+                            fullBuyCount++;
+                        } else {
+                            let maxSpend = startM + nextIncome - target;
+                            if (maxSpend >= 100 && !isBingliu) { 
+                                spend = Math.floor(maxSpend);
+                                stratText = `🟡 半起混战 (花 $${spend})`;
+                                colorClass = "yellow";
+                            } else {
+                                spend = 0;
+                                if(isBingliu) {
+                                    stratText = `🔴 戒断反应 (买不起狙，含泪 ECO $0)`;
+                                } else {
+                                    stratText = `🔴 铁废生态 (裸奔白给, 花 $0)`;
+                                }
+                                colorClass = "red";
+                            }
+                        }
+                    }
+                }
+            } else {
+                let isForcedEco = (strategyType === 2 && r === startRound + 1);
+                if (isForcedEco) {
+                    spend = 0;
+                    stratText = isBingliu ? `⚠️ <b>[连憋大狙] 强行 ECO</b> (继续存钱 $0)` : `⚠️ <b>[老六蓄力] 强行 ECO</b> (存钱 $0)`;
+                    colorClass = isBingliu ? "cyan" : "purple";
+                } else {
+                    if (startM >= target) {
+                        spend = target;
+                        stratText = isBingliu ? `🥶 预测架狙 (花 $4700)` : `🟢 预测爽起 (花 $${target})`;
+                        colorClass = isBingliu ? "cyan" : "green";
+                        fullBuyCount++;
+                    } else {
+                        let maxSpend = startM + nextIncome - target;
+                        if (maxSpend >= 100 && !isBingliu) {
+                            spend = Math.floor(maxSpend);
+                            stratText = `🟡 预测混着起 (限花 $${spend})`;
+                            colorClass = "yellow";
+                        } else {
+                            spend = 0;
+                            stratText = isBingliu ? `🔴 大狙断档 (强制存钱 $0)` : `🔴 预测破产 (花 $0)`;
+                            colorClass = "red";
+                        }
+                    }
+                }
+            }
+
+            let specialBonus = (r === startRound && currentHasBonus) ? 300 : 0;
+            let currentRoundKills = (r === startRound) ? killBounty : 0;
+
+            runningMoney = (startM - spend) + nextIncome + currentRoundKills + specialBonus;
+            if (runningMoney > 9000) runningMoney = 9000;
+
+            roundsData.push({
+                round: r,
+                type: r === startRound ? 'active' : 'future',
+                startMoney: startM,
+                spend: spend,
+                stratText: stratText,
+                colorClass: colorClass
+            });
+
+            runningStreak = simResult.nextStreak;
+            futureStep++;
+        }
+    }
+    return { fullBuyCount, roundsData };
+}
+
+// 进入下一回合核心逻辑（包含半场重置）
+function nextRound() {
+    let roundEl = document.getElementById("round");
+    let moneyEl = document.getElementById("money");
+    let streakEl = document.getElementById("current-streak");
+    
+    let currentR = +roundEl.value;
+
+    // 🌟 换边半场重置机制 (12 ➔ 13)
+    if (currentR === 12) {
+        moneyEl.value = 800;       // 换边强行变成 800 手枪局
+        streakEl.value = 0;        // 连败清空
+        roundEl.value = 13;        // 进入下半场第一局
+        resetAllSwitches();        // 保枪、大招、下包等全部清空
+        calc();
+        return;
+    }
+
+    if (currentR < 24) {
+        let optimalData = window.currentOptimalData;
+        let currentRoundObj = optimalData.find(item => item.round === currentR);
+        
+        let mode = document.getElementById("mode").value;
+        let initialStreak = +streakEl.value;
+        let currentM = +moneyEl.value;
+        let currentSpend = currentRoundObj ? currentRoundObj.spend : 0;
+        
+        let killBounty = currentKills * 200;
+        let simResult = getExpectedIncomeAndStatus(mode, initialStreak, 0);
+        let specialBonus = hasBonus300 ? 300 : 0;
+        
+        let nextMoney = (currentM - currentSpend) + simResult.income + killBounty + specialBonus;
+
+        moneyEl.value = Math.min(nextMoney, 9000);
+        roundEl.value = currentR + 1;
+        streakEl.value = simResult.nextStreak;
+
+        resetAllSwitches();
+        setGunStatus(true);
+        calc();
+    }
+}
+
+function calc(){
+    let money = +document.getElementById("money").value;
+    let roundEl = document.getElementById("round");
+    let round = +roundEl.value;
+    
+    // UI 半场文字更新
+    let halfText = document.getElementById("half-text");
+    let titleText = document.getElementById("timeline-title");
+    if(round <= 12) {
+        halfText.innerText = "[上半场]";
+        halfText.style.color = "var(--val-cyan)";
+        titleText.innerText = "上半场经济推演 (R1-R12)";
+    } else {
+        halfText.innerText = "[下半场换边]";
+        halfText.style.color = "var(--val-red)";
+        titleText.innerText = "下半场经济推演 (R13-R24)";
+    }
+
+    let mode = document.getElementById("mode").value;
+    let initialStreak = +document.getElementById("current-streak").value;
+    let { target, isBingliu } = getTargetInfo();
+
+    if(money > 9000) { money = 9000; document.getElementById("money").value = 9000; }
+
+    let res0 = runSimulation(money, round, mode, 0, hasCarriedGun, initialStreak, hasBonus300, isUltReady, isLeeching);
+    let res1 = runSimulation(money, round, mode, 1, hasCarriedGun, initialStreak, hasBonus300, isUltReady, isLeeching);
+    let res2 = runSimulation(money, round, mode, 2, hasCarriedGun, initialStreak, hasBonus300, isUltReady, isLeeching);
+
+    let bestRes = res0;
+    let bestStrategyType = 0;
+
+    if (!hasCarriedGun && !isLeeching && money < target) {
+        if (res1.fullBuyCount > bestRes.fullBuyCount) { bestRes = res1; bestStrategyType = 1; }
+        if (res2.fullBuyCount > bestRes.fullBuyCount) { bestRes = res2; bestStrategyType = 2; }
+    }
+
+    window.currentOptimalData = bestRes.roundsData;
+
+    let logHtml = "";
+    bestRes.roundsData.forEach(item => {
+        if (item.type === 'history') {
+            logHtml += `<div class="tl-row history-row"><span class="gray">R${item.round} (交火完毕)</span><span class="gray">— —</span></div>`;
+        } else if (item.type === 'active') {
+            logHtml += `<div class="tl-row active-row"><span><b class="red">R${item.round} (当前):</b> 资产 $${item.startMoney}</span><span class="${item.colorClass}">${item.stratText}</span></div>`;
+        } else {
+            logHtml += `<div class="tl-row"><span>R${item.round} (推演): 预估 $${item.startMoney}</span><span class="${item.colorClass}">${item.stratText}</span></div>`;
+        }
+    });
+    document.getElementById("timeline").innerHTML = logHtml;
+
+    // 报告生成
+    let resultEl = document.getElementById("result");
+    
+    if (isBingliu) {
+        if (isLeeching) {
+            resultEl.innerHTML = `🔻 <b class="cyan">[冰留指令：吸血]</b> 顶级的游戏理解！让队友发冥狙，自己一毛不拔。未来锁定 <span class="cyan">${bestRes.fullBuyCount} 局</span>大狙爽玩！`;
+        } else if (hasCarriedGun) {
+            resultEl.innerHTML = `🔻 <b class="cyan">[冰留指令：传家宝]</b> 完美保狙！不需要买甲，开销变成 $0！队友的命哪有冥狙金贵。`;
+        } else if (money >= target) {
+            resultEl.innerHTML = `🔻 <b class="cyan">[冰留指令：武装启动]</b> 资金达标，全款拿下大狙！一分钱别留给护甲。玻璃大炮已就绪！`;
+        } else {
+            resultEl.innerHTML = `🔻 <b class="red">[冰留指令：忍耐戒断]</b> 资金不够 $4700！系统警告：<b>绝不允许半起！</b>强行纯 ECO 存钱！宁可挂机也要憋出下一把的无甲大狙！`;
+        }
+        return;
+    }
+
+    if (isLeeching) {
+        resultEl.innerHTML = `🔻 <b class="purple">[战术解析：吸血协议成功]</b> 绑架队友发枪完成！本轮存款完成无风险闭环，长线锁定 <span class="green">${bestRes.fullBuyCount} 局满配输出</span>。`;
+    } else if (isUltReady && !hasCarriedGun) {
+        resultEl.innerHTML = `🔻 <b class="purple">[战术解析：终极技能武装]</b> 终极技能已就绪，拦截买枪指令！使用技能收割，截留巨额资金。`;
+    } else if (hasCarriedGun) {
+        resultEl.innerHTML = `🔻 <b class="green">[战术解析：装备继承]</b> 上回合规避交火成功。本轮只需小额补给，长线经济极度健康。`;
+    } else if (money >= target) {
+        resultEl.innerHTML = `🔻 <b class="green">[战术解析：许可交火]</b> 经济模型良好，许可全额起枪并主动寻战。`;
+    } else if (bestStrategyType === 1) {
+        resultEl.innerHTML = `🔻 <b class="red">[战术解析：强制静默]</b> 资金断裂风险高，强行切入纯 ECO 模式！为后续半场积蓄筹码。`;
+    } else if (bestStrategyType === 2) {
+        resultEl.innerHTML = `🔻 <b class="red">[战术解析：深度止损摆烂]</b> 资金池彻底枯竭。必须连续执行 2 回合纯 ECO！通过连败机制重启经济！`;
+    } else {
+        resultEl.innerHTML = `🔻 <b class="yellow">[战术解析：防守姿态]</b> 许可轻量级火力武装 (半起)，请死守阵地，等待经济复苏。`;
+    }
+}
+
+calc();
+</script>
+
+</body>
+</html>
